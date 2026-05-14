@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-6xl mx-auto mt-8">
+    <div class="flex justify-between mb-4">
+        <h2 class="text-2xl font-bold">Service Management</h2>
+        <a href="{% url 'add_service' %}"
+           class="bg-green-600 text-white px-4 py-2 rounded">
+            + Add Service
+        </a>
+    </div>
+
+    <div class="bg-white shadow rounded-lg">
+        <table class="min-w-full">
+            <thead class="bg-gray-100">
+                <tr>
+                    <th class="p-3 text-left">Service No</th>
+                    <th class="p-3 text-left">Customer</th>
+                    <th class="p-3 text-left">Vehicle</th>
+                    <th class="p-3 text-left">Service</th>
+                    <th class="p-3 text-left">Charge (Nu.)</th>
+                    <th class="p-3 text-left">Payment</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for service in services %}
+                <tr class="border-t">
+                    <td class="p-3">{{ service.service_number }}</td>
+                    <td class="p-3">{{ service.customer }}</td>
+                    <td class="p-3">{{ service.vehicle_number }}</td>
+                    <td class="p-3">{{ service.service_type }}</td>
+                    <td class="p-3">Nu. {{ service.service_charge }}</td>
+                    <td class="p-3">
+                        {% if service.payment_status == "Paid" %}
+                            <span class="text-green-600 font-semibold">Paid</span>
+                        {% else %}
+                            <span class="text-red-600 font-semibold">Unpaid</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="p-4 text-center text-gray-500">
+                        No services recorded
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

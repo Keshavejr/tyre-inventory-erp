@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<h2 class="text-2xl font-bold mb-4">Purchase Orders</h2>
+
+<div class="flex items-center gap-4">
+    <a href="{% url 'add_purchase' %}"
+       class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow">
+        + Add Purchase
+    </a>
+
+    <form method="GET" class="flex items-center gap-2">
+        <label class="font-medium">Status:</label>
+
+        <select name="status"
+                onchange="this.form.submit()"
+                class="border px-3 py-2 rounded">
+
+            <option value="">All</option>
+
+            <option value="Received"
+                {% if request.GET.status == "Received" %}selected{% endif %}>
+                Received
+            </option>
+
+            <option value="Cancelled"
+                {% if request.GET.status == "Cancelled" %}selected{% endif %}>
+                Cancelled
+            </option>
+
+        </select>
+    </form>
+</div>
+
+<!-- ========================= -->
+<!-- MOBILE CARD VIEW -->
+<!-- ========================= -->
+
+<div class="block md:hidden mt-4 space-y-4">
+{% for p in purchases %}
+
+<div class="border rounded-lg p-4 shadow bg-white">
+
+    <div class="font-bold text-lg mb-2">
+        {{ p.purchase_no }}
+    </div>
+
+    <p><strong>Supplier:</strong> {{ p.supplier.name }}</p>
+    <p><strong>Brand:</strong> {{ p.tyre }}</p>
+    <p><strong>Qty:</strong> {{ p.quantity }}</p>
+    <p><strong>Date:</strong> {{ p.date|date:"d M Y" }}</p>
+    <p><strong>Cost Price:</strong> ₹ {{ p.cost_price }}</p>
+    <p><strong>Total:</strong> ₹ {{ p.total_amount }}</p>
+
+    <div class="mt-2">
+        <strong>Delivery:</strong>
+
+        {% if p.delivery_status == "Pending" %}
+
+        <a href="{% url 'receive_purchase' p.id %}"
+           class="bg-blue-500 text-white px-2 py-1 rounded text-sm">
+           Receive
+        </a>
+
+        <a href="{% url 'cancel_purchase' p.id %}"
+           class="bg-red-500 text-white px-2 py-1 rounded text-sm ml-2">
+           Cancel
+        </a>
+
+        {% elif p.delivery_status == "Received" %}
+
+        <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-sm">
+            Received
+        </span>
+
+        {% else %}
+
+        <span class="bg-red-100 text-red-700 px-2 py-1 rounded text-sm">
+            Cancelled
+        </span>
+
+        {% endif %}
+    </div>
+
+    <div class="mt-2">
+        <strong>Payment:</strong>
+
+        {% if p.payment_status == "Paid" %}
+
+        <span class="bg-green-100 text-green-700 px-2 py-1 rounded text-sm">
+            Paid
+        </span>
+
+        {% elif p.payment_status == "Partial" %}
+
+        <span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-sm">
+            Partial
+        </span>
+
+        {% else %}
+
+        {% if p.delivery_status == "Received" %}
+        <a href="{% url 'mark_paid' p.id %}"
+           class="bg-green-500 text-white px-2 py-1 rounded text-sm">
+           Mark Paid
+        </a>
+        {% endif %}
+
+        {% endif %}
+    </div>
+
+</div>
+
+{% endfor %}
+</div>
+
+<!-- ========================= -->
+<!-- DESKTOP TABLE VIEW -->
+<!-- ========================= -->
+
+<div class="hidden md:block">
+<table class="min-w-full border mt-4">
+
+<thead class="bg-gray-200">
+<tr>
+<th class="px-4 py-2 border text-left">Purchase No</th>
+<th class="px-4 py-2 border text-left">Supplier</th>
+<th class="px-4 py-2 border text-left">Brand</th>
+<th class="px-4 py-2 border text-center">Qty</th>
+<th class="px-4 py-2 border text-center">Delivery Status</th>
+<th class="px-4 py-2 border">Date</th>
+<th class="px-4 py-2 border">Cost Price</th>
+<th class="px-4 py-2 border">Total</th>
+<th class="px-4 py-2 border">Payment Status</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for p in purchases %}
+
+<tr>
+
+<td class="px-4 py-2 border">{{ p.purchase_no }}</td>
+<td class="px-4 py-2 border">{{ p.supplier.name }}</td>
+<td class="px-4 py-2 border">{{ p.tyre }}</td>
+<td class="px-4 py-2 border text-center">{{ p.quantity }}</td>
+
+<td class="px-4 py-2 border text-center">
+
+{% if p.delivery_status == "Pending" %}
+
+<a href="{% url 'receive_purchase' p.id %}"
+class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm">
+Receive
+</a>
+
+<a href="{% url 'cancel_purchase' p.id %}"
+class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm ml-2">
+Cancel
+</a>
+
+{% elif p.delivery_status == "Received" %}
+
+<span class="bg-green-100 text-green-700 px-3 py-1 rounded text-sm">
+Received
+</span>
+
+{% else %}
+
+<span class="bg-red-100 text-red-700 px-3 py-1 rounded text-sm">
+Cancelled
+</span>
+
+{% endif %}
+
+</td>
+
+<td class="px-4 py-2 border">{{ p.date|date:"d M Y" }}</td>
+<td class="px-4 py-2 border">₹ {{ p.cost_price }}</td>
+<td class="px-4 py-2 border">₹ {{ p.total_amount }}</td>
+
+<td class="px-4 py-2 border text-center">
+
+{% if p.payment_status == "Paid" %}
+
+<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-sm">
+Paid
+</span>
+
+{% elif p.payment_status == "Partial" %}
+
+<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-sm">
+Partial
+</span>
+
+{% else %}
+
+{% if p.delivery_status == "Received" %}
+<a href="{% url 'mark_paid' p.id %}"
+class="bg-green-500 text-white px-2 py-1 rounded text-sm">
+Mark Paid
+</a>
+{% endif %}
+
+{% endif %}
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+</table>
+</div>
+{% endblock %}

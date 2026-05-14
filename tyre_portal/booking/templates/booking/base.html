@@ -1,0 +1,99 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KS Tyre Service</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Nunito', sans-serif; }
+        .font-bebas { font-family: 'Bebas Neue', sans-serif; }
+
+       .hero-bg {
+    background-image:
+        url("{% static 'booking/images/tyre.jpeg' %}");
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+body {
+    font-family: 'Nunito', sans-serif;
+    background-color: #f8f5f0;
+    background-image:
+        radial-gradient(circle at 20% 50%, rgba(245,158,11,0.05) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(245,158,11,0.03) 0%, transparent 40%);
+}
+
+      .nav-link {
+font-size: 13px;
+font-weight: 600;
+letter-spacing: 1px;
+text-transform: uppercase;
+text-decoration: none;
+transition: 0.3s;
+}
+
+/* Default (transparent navbar on home) */
+.navbar-transparent .nav-link,
+.navbar-transparent .nav-logo {
+color: white;
+}
+
+/* Scrolled navbar */
+.navbar-scrolled {
+background: white;
+box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.navbar-scrolled .nav-link,
+.navbar-scrolled .nav-logo {
+color: #111827;
+}
+
+/* Hover */
+.nav-link:hover {
+color: #f59e0b;
+}
+
+/* Active page */
+.nav-link.active {
+color: #f59e0b;
+}
+
+    </style>
+</head>
+
+<body class="text-gray-900">
+
+<!-- Navbar -->
+<nav class="bg-white text-gray-900 shadow-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-5 flex justify-between items-center">
+    <a href="{% url 'booking:home' %}" class="font-bebas text-2xl">
+    KS TYRE SERVICE
+    </a>
+
+    <div class="flex gap-6">
+        <a href="{% url 'booking:home' %}" class="nav-link">Home</a>
+        <a href="{% url 'booking:services' %}" class="nav-link">Services</a>
+        <a href="{% url 'booking:about' %}" class="nav-link">About</a>
+        <a href="{% url 'booking:contact' %}" class="nav-link">Contact</a>
+    </div>
+    </div>
+</nav>
+
+{% block full_content %}{% endblock %}
+<!-- PAGE CONTENT WILL LOAD HERE -->
+<div class="max-w-6xl mx-auto px-6 py-16">
+    {% block content %}
+    {% endblock %}
+</div>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+
+<div class="bg-white text-gray-900 py-16 px-6">
+
+    <h2 class="text-5xl font-extrabold text-center mb-4 tracking-wide">
+        Our <span class="text-black-400">Services</span>
+    </h2>
+    <p class="text-gray-600 text-center mb-12">
+        Professional tyre care solutions
+    </p>
+
+    <div class="max-w-6xl mx-auto">
+
+        <div class="grid md:grid-cols-3 gap-8">
+
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg hover:scale-105 hover:shadow-yellow-500/20 transition duration-300">
+                <h3 class="text-yellow-400 text-xl font-bold mb-2">Tyre Repair</h3>
+                <p class="text-gray-400">Puncture fixes, patching, fittings.</p>
+            </div>
+
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg hover:scale-105 hover:shadow-yellow-500/20 transition duration-300">
+                <h3 class="text-yellow-400 text-xl font-bold mb-2">New Tyres</h3>
+                <p class="text-gray-400">Advance orders with fast delivery.</p>
+            </div>
+
+            <div class="bg-gray-800 p-6 rounded-2xl shadow-lg hover:scale-105 hover:shadow-yellow-500/20 transition duration-300">
+                <h3 class="text-yellow-400 text-xl font-bold mb-2">Resoled Tyres</h3>
+                <p class="text-gray-400">Cost-effective retread tyres.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="text-center mt-12">
+        <a href="/availability/"
+           class="bg-yellow-500 hover:bg-yellow-400 text-black px-8 py-3 rounded-xl font-bold transition duration-300 shadow-md">
+            Book Appointment
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}

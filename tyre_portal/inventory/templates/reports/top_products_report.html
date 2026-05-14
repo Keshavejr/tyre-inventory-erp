@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="p-6">
+
+<h2 class="text-2xl font-semibold text-gray-800 mb-6">
+Top Selling Tyres
+</h2>
+
+<div class="bg-white shadow rounded-xl overflow-hidden">
+
+<div class="px-6 py-4 border-b flex justify-between items-center">
+<h3 class="text-lg font-semibold text-gray-700">
+Best Selling Products
+</h3>
+
+<p class="text-sm text-gray-500">
+{{ products|length }} tyres
+</p>
+</div>
+
+<div class="overflow-x-auto">
+
+<table class="min-w-full divide-y divide-gray-200">
+
+<thead class="bg-gray-50">
+
+<tr>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Brand
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Size
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Sold Quantity
+</th>
+
+</tr>
+
+</thead>
+
+<tbody class="bg-white divide-y divide-gray-100">
+
+{% for p in products %}
+<tr class="hover:bg-gray-50 transition">
+
+<td class="px-6 py-4 font-medium text-gray-800">
+{{ p.tyre__brand }}
+</td>
+
+<td class="px-6 py-4 text-gray-600">
+{{ p.tyre__size }}
+</td>
+
+<td class="px-6 py-4 font-semibold text-blue-600">
+{{ p.sold_qty }}
+</td>
+
+</tr>
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+</div>
+
+</div>
+
+{% endblock %}

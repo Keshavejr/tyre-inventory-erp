@@ -1,0 +1,70 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center px-4">
+
+    <div class="w-full max-w-2xl bg-white rounded-2xl shadow-xl p-6">
+
+        <!-- Title -->
+        <h2 class="text-2xl font-bold text-center mb-6">
+            Check Availability
+        </h2>
+
+        <!-- Date Form -->
+        <form method="get" class="flex gap-3 mb-6">
+            <input type="date" name="date"
+                   value="{{ selected_date }}"
+                   class="flex-1 p-3 border border-gray-300 rounded-lg bg-white text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-yellow-400">
+
+            <button type="submit"
+                    class="bg-yellow-500 text-black px-5 rounded-lg font-semibold hover:bg-yellow-600">
+                Check
+            </button>
+        </form>
+
+        <!-- Slots -->
+        {% if selected_date %}
+<div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+
+    {% for slot in slot_status %}
+
+        {% if slot.label == "Booked" %}
+            <!-- Booked -->
+            <div class="p-4 rounded-xl text-center bg-red-100 text-red-600 shadow-sm opacity-70 cursor-not-allowed">
+
+                <p class="font-semibold text-lg">
+                    {{ slot.time }}
+                </p>
+
+                <p class="text-sm mt-1">
+                    Booked
+                </p>
+            
+            </div>
+
+        {% else %}
+            <!-- Available -->
+            <a href="{% url 'booking:add_booking' %}?date={{ selected_date }}&slot={{ slot.time }}"
+               class="p-4 rounded-xl text-center bg-green-100 hover:bg-green-200 transition shadow-sm">
+
+                <p class="font-semibold text-lg text-gray-800">
+                    {{ slot.time }}
+                </p>
+
+                <p class="text-sm text-green-600 mt-1">
+                    Available
+                </p>
+            </a>
+        {% endif %}
+
+    {% endfor %}
+
+</div>
+{% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+@media print {
+
+    body {
+        background: white !important;
+    }
+
+    aside,
+    nav,
+    .sidebar,
+    .no-print {
+        display: none !important;
+    }
+
+    #invoice-area {
+        width: 100%;
+        max-width: 100%;
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        padding: 0 !important;
+    }
+
+    button,
+    a {
+        display: none !important;
+    }
+
+    @page {
+        size: A4;
+        margin: 12mm;
+    }
+}
+</style>
+
+
+<div class="mb-4">
+    <a href="{% url 'invoice_list' %}"
+       class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded">
+        ← Back to Invoices
+    </a>
+</div>
+<div id="invoice-area"
+     class="max-w-5xl mx-auto bg-white shadow rounded-lg p-8 print:shadow-none print:max-w-full">
+
+
+<!-- Header -->
+<div class="flex justify-between items-center mb-6">
+    <div>
+    <h1 class="text-3xl font-bold text-gray-800">
+        KS Tyre & Repair Service
+    </h1>
+
+    <p class="text-sm text-gray-500">
+        Thimphu,Bhutan
+    </p>
+
+    <div class="mt-4">
+        <h2 class="text-2xl font-bold">
+            Invoice {{ invoice.invoice_number }}
+        </h2>
+
+        <p class="text-gray-500 text-sm">
+            Date: {{ invoice.invoice_date|date:"d M Y" }}
+        </p>
+    </div>
+</div>
+<div class="flex flex-wrap gap-3 items-center">
+
+    {% if invoice.status == "completed" and invoice.payment_status == "Paid" %}
+    <button onclick="window.print()"
+            class="bg-gray-800 hover:bg-black text-white px-4 py-2 rounded print:hidden">
+        Print Invoice / Save PDF
+    </button>
+    {% endif %}
+
+    {% comment %} ===== GOVERNMENT FLOW ===== {% endcomment %}
+    {% if invoice.customer.customer_type == "government" %}
+
+        {% if invoice.status == "completed" and invoice.sign_status == "unsigned" %}
+            <form class="inline-block" method="POST" action="{% url 'mark_invoice_signed' invoice.id %}">
+                {% csrf_token %}
+                <button class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+                    Mark as Signed
+                </button>
+            </form>
+        {% endif %}
+
+        {% if invoice.sign_status == "signed" %}
+            <form class="inline-block" method="POST" action="{% url 'mark_invoice_submitted' invoice.id %}">
+                {% csrf_token %}
+                <button class="bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded">
+                    Mark as Submitted
+                </button>
+            </form>
+        {% endif %}
+
+    {% endif %}
+
+    {% comment %} ===== DRAFT FLOW ===== {% endcomment %}
+    {% if invoice.status == "draft" %}
+        <a href="{% url 'mark_as_delivered' invoice.id %}"
+           class="bg-purple-600 hover:bg-purple-700 text-white px-4 py-2 rounded shadow">
+            Mark as Completed
+        </a>
+
+        <a href="{% url 'cancel_invoice' invoice.id %}"
+           class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded shadow">
+            Cancel
+        </a>
+    {% endif %}
+
+    {% comment %} ===== PRIVATE PAYMENT FLOW ===== {% endcomment %}
+    {% if invoice.customer.customer_type == "private" and invoice.status == "completed" and invoice.payment_status != "Paid" %}
+        <a href="{% url 'record_payment' invoice.id %}"
+           class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+            Add Payment
+        </a>
+    {% endif %}
+
+    {% comment %} ===== GOVERNMENT PAYMENT FLOW ===== {% endcomment %}
+    {% if invoice.customer.customer_type == "government" and invoice.sign_status == "submitted" and invoice.payment_status != "Paid" %}
+        <a href="{% url 'record_payment' invoice.id %}"
+           class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded">
+            add_payment
+        </a>
+    {% endif %}
+
+    {% if invoice.payment_status == "Paid" %}
+        <span class="bg-gray-400 text-white px-3 py-2 rounded">
+            Paid
+        </span>
+    {% endif %}
+
+</div>
+</div>
+
+<!-- Customer Info -->
+<div class="mb-6">
+    <h3 class="font-semibold text-lg border-b pb-2 mb-3">
+    Billing Details
+    </h3>
+    <div class="text-gray-700">
+        <p>{{ invoice.customer.name }}</p>
+        <p class="text-sm text-gray-600">Vehicle: {{ invoice.vehicle|default:"-" }}</p>
+        <p class="text-sm text-gray-600">
+    Status:
+    <span class="font-semibold">{{ invoice.get_status_display }}</span>
+</p>
+        {% if invoice.customer.customer_type == "government" %}
+    <p>Sign Status: {{ invoice.sign_status }}</p>
+{% endif %}
+    </div>
+</div>
+{% if invoice.status == "draft" %}
+<a href="{% url 'add_invoice_item' invoice.id %}"
+   class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded">
+    + Add Item
+</a>
+{% endif %}
+<!-- Items Table -->
+<div class="overflow-x-auto mt-4">
+<table class="w-full text-sm border border-gray-200 rounded-lg overflow-hidden">
+
+<thead class="bg-gray-100">
+<tr>
+    <th class="p-3 text-left">Item</th>
+    <th class="p-3 text-center">Qty</th>
+    <th class="p-3 text-right">Price</th>
+    <th class="p-3 text-right">Total</th>
+</tr>
+</thead>
+
+<tbody>
+{% for item in invoice.items.all %}
+<tr class="border-t">
+
+<td class="p-3">
+{% if item.item_type == 'tyre' %}
+    {{ item.tyre }}
+{% else %}
+    {{ item.service }}
+{% endif %}
+</td>
+
+<td class="p-3 text-center">
+{{ item.quantity }}
+</td>
+
+<td class="p-3 text-right">
+₹ {{ item.price }}
+</td>
+
+<td class="p-3 text-right font-medium">
+₹ {{ item.total_price }}
+</td>
+
+</tr>
+{% empty %}
+<tr>
+<td colspan="4" class="text-center p-4 text-gray-500">
+No items added yet
+</td>
+</tr>
+{% endfor %}
+</tbody>
+
+</table>
+</div>
+
+<!-- Totals -->
+<div class="mt-8 flex justify-end">
+    <div class="w-80 border rounded-lg p-5 bg-gray-50 space-y-2">
+
+        <div class="flex justify-between text-gray-700">
+            <span>Subtotal</span>
+            <span>₹ {{ invoice.subtotal }}</span>
+        </div>
+
+                {% if invoice.is_gst_applicable %}
+
+        <div class="flex justify-between text-gray-700">
+            <span>GST ({{ invoice.gst_percentage }}%)</span>
+            <span>₹ {{ invoice.gst_amount }}</span>
+        </div>
+
+        {% else %}
+
+        <div class="flex justify-between text-gray-500">
+            <span>GST</span>
+            <span>Not Applied</span>
+        </div>
+
+        {% endif %}
+
+        <div class="border-t pt-2 flex justify-between text-lg font-bold">
+            <span>Grand Total</span>
+            <span>₹ {{ invoice.total_amount }}</span>
+        </div>
+
+        <div class="flex justify-between text-sm text-gray-600">
+            <span>Amount Paid</span>
+            <span>₹ {{ invoice.amount_paid }}</span>
+        </div>
+
+        <div class="flex justify-between font-semibold">
+            <span>Due</span>
+            <span>₹ {{ invoice.amount_due }}</span>
+        </div>
+
+    </div>
+</div>
+    {% if invoice.amount_paid == 0 %}
+
+<div class="flex justify-end mt-4">
+
+    <a href="{% url 'toggle_gst' invoice.id %}"
+       class="
+       {% if invoice.is_gst_applicable %}
+           bg-red-500 hover:bg-red-600
+       {% else %}
+           bg-yellow-500 hover:bg-yellow-600
+       {% endif %}
+       text-white px-4 py-2 rounded">
+
+        {% if invoice.is_gst_applicable %}
+            Remove GST
+        {% else %}
+            Apply GST
+        {% endif %}
+
+    </a>
+
+</div>
+
+{% endif %}
+
+
+{% if invoice.payments.all %}
+
+<div class="mt-8">
+
+    <h3 class="text-lg font-semibold mb-3">
+        Payment History
+    </h3>
+
+    <div class="border rounded-lg overflow-hidden">
+
+        <table class="w-full text-sm">
+
+            <thead class="bg-gray-100">
+                <tr>
+                    <th class="p-3 text-left">Date</th>
+                    <th class="p-3 text-left">Method</th>
+                    <th class="p-3 text-right">Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for payment in invoice.payments.all %}
+                <tr class="border-t">
+
+                    <td class="p-3">
+                        {{ payment.paid_at|date:"d M Y h:i A" }}
+                    </td>
+
+                    <td class="p-3">
+                        {{ payment.payment_method }}
+                    </td>
+
+                    <td class="p-3 text-right font-medium">
+                        ₹ {{ payment.amount }}
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endif %}
+<div class="mt-12 pt-6 border-t text-center text-sm text-gray-500">
+    Thank you for choosing KS Tyre Service
+</div>
+
+
+
+</div>
+
+{% endblock %}

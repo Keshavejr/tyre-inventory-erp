@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-8">
+
+        <h2 class="text-xl font-semibold text-gray-800 mb-6">
+            Edit Invoice
+        </h2>
+
+ <form method="POST" action="{% url 'edit_invoice' invoice.id %}">
+    {% csrf_token %}
+
+    <div class="mb-5">
+        <label class="block text-sm font-medium text-gray-600 mb-2">
+            Customer
+        </label>
+        {{ form.customer }}
+    </div>
+     <div class="mb-5">
+    <label class="block text-sm font-medium text-gray-600 mb-2">
+        Vehicle Number
+    </label>
+    {{ form.vehicle_number }}
+</div>
+
+    <div class="flex justify-end space-x-3">
+        <a href="{% url 'invoice_list' %}"
+           class="px-4 py-2 text-gray-600 bg-gray-100 rounded-lg">
+            Cancel
+        </a>
+
+        <button type="submit"
+                class="px-5 py-2 bg-blue-600 text-white rounded-lg">
+            Update
+        </button>
+    </div>
+
+</form>
+
+
+
+
+    </div>
+</div>
+
+{% endblock %}

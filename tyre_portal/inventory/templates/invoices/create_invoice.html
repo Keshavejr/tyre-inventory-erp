@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-5xl mx-auto bg-white shadow rounded-lg p-6">
+
+    <h2 class="text-2xl font-bold mb-6">Create Invoice</h2>
+
+
+    <form method="POST">
+{% csrf_token %}
+
+<div class="mb-4">
+<label class="block text-sm font-medium text-gray-700 mb-1">
+Customer
+</label>
+{{ form.customer }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm font-medium text-gray-700 mb-1">
+Vehicle Number
+</label>
+{{ form.vehicle }}
+</div>
+
+<button type="submit"
+class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-lg shadow">
+Create Invoice
+</button>
+
+</form>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const customerSelect = document.getElementById("id_customer");
+    const vehicleSelect = document.getElementById("id_vehicle");
+
+    // Clear all vehicles on initial load
+    vehicleSelect.innerHTML = '<option value="">Select customer first</option>';
+
+    customerSelect.addEventListener("change", function () {
+        const customerId = this.value;
+
+        // Clear again on each customer change
+        vehicleSelect.innerHTML = '<option value="">Select Vehicle</option>';
+
+        if (!customerId) return;
+
+        fetch(`/erp/ajax/load-vehicles/?customer_id=${customerId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.length === 0) {
+                    vehicleSelect.innerHTML = '<option value="">No vehicles found</option>';
+                    return;
+                }
+                data.forEach(vehicle => {
+                    const option = document.createElement("option");
+                    option.value = vehicle.id;
+                    option.text = vehicle.vehicle_number;
+                    vehicleSelect.appendChild(option);
+                });
+            });
+    });
+});
+</script>
+
+
+{% endblock %}

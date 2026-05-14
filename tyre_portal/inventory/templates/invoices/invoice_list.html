@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-7xl mx-auto">
+
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-3xl font-bold">Invoices</h2>
+
+        <a href="{% url 'create_invoice' %}"
+           class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded-lg shadow">
+            + New Invoice
+        </a>
+    </div>
+
+    <div class="bg-white p-4 rounded-lg shadow mb-6">
+        <form method="GET" class="flex flex-wrap gap-4 items-center">
+
+            <input type="text"
+                   name="q"
+                   value="{{ query|default_if_none:'' }}"
+                   placeholder="Search invoice or customer..."
+                   class="border px-4 py-2 rounded-lg w-72 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+          <select name="status"
+        class="border px-4 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400">
+    <option value="">All Status</option>
+
+    <option value="draft" {% if status == "draft" %}selected{% endif %}>
+        Draft
+    </option>
+    <option value="completed" {% if status == "completed" %}selected{% endif %}>
+        Completed
+
+    <option value="cancelled" {% if status == "cancelled" %}selected{% endif %}>
+        Cancelled
+    </option>
+          </select>
+
+            <button type="submit"
+                    class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg">
+                Search
+            </button>
+
+            <a href="{% url 'invoice_list' %}"
+               class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded-lg">
+                Reset
+            </a>
+
+        </form>
+    </div>
+
+    <!-- Invoice Table -->
+    <div class="bg-white shadow rounded-lg overflow-hidden">
+        <table class="w-full text-sm">
+
+            <thead class="bg-gray-100 text-gray-600 uppercase text-xs tracking-wider">
+                <tr>
+                    <th class="p-4 text-left">Invoice</th>
+                    <th class="p-4 text-left">Customer</th>
+                    <th class="p-4 text-left">Vehicle No</th>
+                    <th class="p-4 text-center">Date</th>
+                    <th class="p-4 text-center">Status</th>
+                    <th class="p-4 text-center">Due</th>
+                    <th class="p-4 text-center">Total</th>
+                    <th class="p-4 text-center">Sign Status</th>
+                    <th class="p-4 text-center">Payment</th>
+                    <th class="p-4 text-center">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y">
+
+                {% for invoice in invoices %}
+                <tr class="hover:bg-gray-50 transition">
+
+                    <td class="p-4 font-semibold text-gray-800">
+                        {{ invoice.invoice_number }}
+                    </td>
+
+                    <td class="p-4">
+                        {{ invoice.customer.name }}
+                    </td>
+                    <td class="p-4">
+                        {{ invoice.vehicle }}</td>
+                    <td class="p-4 text-center">
+                        {{ invoice.invoice_date|date:"d M Y" }}
+                    </td>
+
+
+
+                    <td class="p-4 text-center">
+                     <span class="px-3 py-1 rounded text-white
+        {% if invoice.status == 'draft' %} bg-gray-500
+        {% elif invoice.status == 'completed' %} bg-purple-600
+        {% elif invoice.status == 'cancelled' %} bg-red-600
+        {% endif %}
+    ">
+        {{ invoice.get_status_display }}
+                    </span>
+                    </td>
+
+                    <td class="p-4 text-center font-medium {% if invoice.due_amount > 0 %}text-danger{% else %}text-success{% endif %}">
+                    {{ invoice.amount_due }}
+                    </td>
+
+                    <td class="p-4 text-center font-medium">
+                    {{ invoice.total_amount }}
+                    </td>
+
+                               <td class="p-4 text-center">
+    <span class="px-3 py-1 rounded text-white
+        {% if invoice.sign_status == 'unsigned' %} bg-gray-500
+        {% elif invoice.sign_status == 'signed' %} bg-blue-600
+        {% elif invoice.sign_status == 'submitted' %} bg-green-700
+        {% endif %}
+    ">
+        {% if invoice.customer.customer_type == "government" %}
+    {{ invoice.sign_status }}
+{% endif %}
+    </span>
+</td>
+
+
+                  <td class="p-4 text-center">
+  {% if invoice.payment_status == "Paid" %}
+      <span class="px-3 py-1 text-xs font-semibold text-green-800 bg-green-100 rounded-full">
+          Paid
+      </span>
+  {% elif invoice.payment_status == "Partial" %}
+      <span class="px-3 py-1 text-xs font-semibold text-yellow-800 bg-yellow-100 rounded-full">
+          Partial
+      </span>
+  {% else %}
+      <span class="px-3 py-1 text-xs font-semibold text-red-800 bg-red-100 rounded-full">
+          Unpaid
+      </span>
+  {% endif %}
+</td>
+
+                    <td class="p-4 text-center space-x-2">
+
+                        <a href="{% url 'invoice_detail' invoice.id %}"
+                           class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs">
+                            View
+                        </a>
+
+                    </td>
+
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="7" class="text-center p-8 text-gray-500">
+                        No invoices found.
+                    </td>
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

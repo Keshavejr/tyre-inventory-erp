@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="bg-gray-100 min-h-screen p-6">
+
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+
+<h2 class="text-2xl font-bold text-gray-800">
+Suppliers
+</h2>
+
+<a href="{% url 'add_supplier' %}"
+class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow">
++ Add Supplier
+</a>
+
+</div>
+
+
+<!-- MOBILE CARD VIEW -->
+<div class="md:hidden space-y-4">
+
+{% for supplier in suppliers %}
+
+<div class="bg-white rounded-lg shadow p-4">
+
+<p class="font-bold text-lg mb-1">
+{{ supplier.name }}
+</p>
+
+<p class="text-sm text-gray-600">
+Phone: {{ supplier.phone }}
+</p>
+
+<p class="text-sm text-gray-600">
+Contact: {{ supplier.contact_person }}
+</p>
+
+<p class="text-sm mb-3">
+Total Purchases:
+<span class="font-semibold">
+{{ supplier.purchase_set.count }}
+</span>
+</p>
+
+<div class="flex gap-2">
+
+<a href="{% url 'edit_supplier' supplier.id %}"
+class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">
+Edit
+</a>
+
+<a href="{% url 'delete_supplier' supplier.id %}"
+class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm">
+Delete
+</a>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<!-- DESKTOP TABLE VIEW -->
+<div class="hidden md:block bg-white rounded-lg shadow p-4 overflow-x-auto">
+
+<table class="min-w-full border-collapse divide-y divide-gray-200">
+
+<thead class="bg-gray-50">
+<tr>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Name
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Phone
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Contact Person
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Total Purchases
+</th>
+
+<th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+Action
+</th>
+
+</tr>
+</thead>
+
+<tbody class="bg-white divide-y divide-gray-200">
+
+{% for supplier in suppliers %}
+
+<tr class="hover:bg-gray-50">
+
+<td class="px-6 py-4 whitespace-nowrap font-medium">
+{{ supplier.name }}
+</td>
+
+<td class="px-6 py-4 whitespace-nowrap">
+{{ supplier.phone }}
+</td>
+
+<td class="px-6 py-4 whitespace-nowrap">
+{{ supplier.contact_person }}
+</td>
+
+<td class="px-6 py-4 whitespace-nowrap">
+{{ supplier.purchase_set.count }}
+</td>
+
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex justify-center gap-2">
+
+<a href="{% url 'edit_supplier' supplier.id %}"
+class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm">
+Edit
+</a>
+
+<a href="{% url 'delete_supplier' supplier.id %}"
+class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm">
+Delete
+</a>
+
+</div>
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}

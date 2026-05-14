@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-xl mx-auto bg-white shadow rounded-lg p-8">
+
+    <h2 class="text-2xl font-bold mb-6">
+        Record Payment
+    </h2>
+
+    <div class="mb-6 space-y-2">
+
+        <div class="flex justify-between">
+            <span>Total Invoice</span>
+            <span>₹ {{ invoice.total_amount }}</span>
+        </div>
+
+        <div class="flex justify-between">
+            <span>Already Paid</span>
+            <span>₹ {{ invoice.amount_paid }}</span>
+        </div>
+
+        <div class="flex justify-between font-bold text-lg">
+            <span>Remaining Due</span>
+            <span>₹ {{ invoice.amount_due }}</span>
+        </div>
+
+    </div>
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <div class="mb-4">
+            <label class="block mb-2 font-medium">
+                Amount
+            </label>
+
+            {{ form.amount }}
+        </div>
+
+        <div class="mb-6">
+            <label class="block mb-2 font-medium">
+                Payment Method
+            </label>
+
+            {{ form.payment_method }}
+        </div>
+
+        <button type="submit"
+                class="bg-green-600 hover:bg-green-700 text-white px-5 py-2 rounded">
+
+            Save Payment
+
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

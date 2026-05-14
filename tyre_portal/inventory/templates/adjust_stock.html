@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-lg mx-auto bg-white p-6 rounded shadow">
+    <h2 class="text-xl font-bold mb-4">
+        Adjust Stock - {{ tyre }}
+    </h2>
+
+    <p class="mb-3">
+        Current Stock: <strong>{{ tyre.current_stock }}</strong>
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="mb-3">
+            <label class="block mb-1">Quantity (+ / -)</label>
+            <input type="number" name="quantity" required
+                   class="w-full border p-2 rounded">
+        </div>
+
+        <div class="mb-3">
+            <label class="block mb-1">Reason</label>
+            <input type="text" name="reason" required
+                   class="w-full border p-2 rounded">
+        </div>
+
+        <button type="submit"
+                class="bg-blue-600 text-white px-4 py-2 rounded">
+            Save Adjustment
+        </button>
+    </form>
+</div>
+
+{% endblock %}

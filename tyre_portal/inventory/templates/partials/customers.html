@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="bg-gray-100 min-h-screen p-6">
+
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+
+<h2 class="text-2xl font-bold text-gray-800">
+Customers
+</h2>
+
+<a href="{% url 'add_customer' %}"
+class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded shadow">
++ Add Customer
+</a>
+
+</div>
+
+
+<!-- MOBILE CARD VIEW -->
+<div class="md:hidden space-y-4">
+
+{% for customer in customers %}
+
+<div class="bg-white rounded-lg shadow p-4">
+
+<p class="font-bold text-lg">
+{{ customer.name }}
+</p>
+
+<p class="text-sm text-gray-600">
+📞 {{ customer.phone }}
+</p>
+
+<p class="text-sm text-gray-600">
+✉ {{ customer.email }}
+</p>
+
+<p class="text-sm text-gray-600">
+📍 {{ customer.address }}
+</p>
+
+<div class="mt-2 mb-3">
+<span class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100">
+{{ customer.get_vehicle_type_display }}
+</span>
+</div>
+
+<div class="flex gap-2">
+
+<a href="{% url 'edit_customer' customer.id %}"
+class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm">
+Edit
+</a>
+
+<a href="{% url 'delete_customer' customer.id %}"
+class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm">
+Delete
+</a>
+
+</div>
+
+</div>
+
+{% empty %}
+
+<p class="text-gray-500">No customers found</p>
+
+{% endfor %}
+
+</div>
+
+
+
+<!-- DESKTOP TABLE VIEW -->
+<div class="hidden md:block bg-white rounded-lg shadow overflow-x-auto">
+
+<table class="min-w-full text-sm text-gray-700">
+
+<thead class="bg-gray-100 text-gray-800 uppercase text-xs">
+
+<tr>
+
+<th class="px-6 py-3 text-left">Name</th>
+<th class="px-6 py-3 text-left">Email</th>
+<th class="px-6 py-3 text-left">Phone</th>
+<th class="px-6 py-3 text-left">Address</th>
+<th class="px-6 py-3 text-center">Vehicle</th>
+<th class="px-6 py-3 text-center">Action</th>
+
+</tr>
+
+</thead>
+
+<tbody class="divide-y divide-gray-200">
+
+{% for customer in customers %}
+
+<tr class="hover:bg-gray-50">
+
+<td class="px-6 py-4 font-medium whitespace-nowrap">
+{{ customer.name }}
+</td>
+
+<td class="px-6 py-4 whitespace-nowrap">
+{{ customer.email }}
+</td>
+
+<td class="px-6 py-4 whitespace-nowrap">
+{{ customer.phone }}
+</td>
+
+<td class="px-6 py-4">
+{{ customer.address }}
+</td>
+
+<td class="px-6 py-4 text-center whitespace-nowrap">
+
+<span class="px-3 py-1 text-xs font-semibold rounded-full bg-gray-100">
+{{ customer.get_customer_type_display }}
+</span>
+
+</td>
+
+<td class="px-6 py-4 whitespace-nowrap">
+
+<div class="flex justify-center gap-2">
+
+<a href="{% url 'edit_customer' customer.id %}"
+class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-xs">
+Edit
+</a>
+
+<a href="{% url 'delete_customer' customer.id %}"
+class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-xs">
+Delete
+</a>
+
+<a href="{% url 'customer_detail' customer.id %}"
+   class="bg-green-500 text-white px-2 py-1 rounded">
+   View
+</a>
+
+</div>
+
+</td>
+
+</tr>
+
+{% empty %}
+
+<tr>
+<td colspan="6" class="text-center p-6 text-gray-500">
+No customers found
+</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% endblock %}

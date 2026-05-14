@@ -1,0 +1,59 @@
+{% extends 'booking/base.html' %}
+
+{% block content %}
+
+<div class="min-h-screen flex items-center justify-center px-4">
+
+    <div class="w-full max-w-md bg-white/95 backdrop-blur shadow-2xl rounded-2xl p-6">
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="bg-green-100 text-green-800 p-2 rounded mb-3 text-center">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">
+            Book Your Service
+        </h2>
+
+        <form method="post" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Customer</label>
+                {{ form.customer_name }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Vehicle</label>
+                {{  form.vehicle_number }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Service</label>
+                {{ form.service }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Date</label>
+                {{ form.booking_date }}
+            </div>
+
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Time Slot</label>
+                {{ form.time_slot }}
+            </div>
+
+            <button type="submit"
+                class="w-full bg-yellow-500 text-black py-2 rounded-xl font-semibold hover:bg-yellow-400 transition">
+                Confirm Booking
+            </button>
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock %}

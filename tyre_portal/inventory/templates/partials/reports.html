@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="p-6">
+    <h2 class="text-2xl font-bold mb-6">Reports Dashboard</h2>
+
+    <!-- Orders Summary -->
+    <div class="grid grid-cols-4 gap-6 mb-8">
+        <div class="bg-white p-6 rounded shadow">
+            <p>Total Orders</p>
+            <h3 class="text-2xl font-bold">{{ total_orders }}</h3>
+        </div>
+
+        <div class="bg-white p-6 rounded shadow">
+            <p>Delivered Orders</p>
+            <h3 class="text-2xl font-bold text-green-600">
+                {{ delivered_orders }}
+            </h3>
+        </div>
+
+        <div class="bg-white p-6 rounded shadow">
+            <p>Pending Orders</p>
+            <h3 class="text-2xl font-bold text-yellow-600">
+                {{ pending_orders }}
+            </h3>
+        </div>
+
+        <div class="bg-white p-6 rounded shadow">
+            <p>Total Revenue</p>
+            <h3 class="text-2xl font-bold text-blue-600">
+                ₹ {{ total_revenue }}
+            </h3>
+        </div>
+    </div>
+
+    <!-- Inventory Summary -->
+    <div class="grid grid-cols-3 gap-6 mb-8">
+        <div class="bg-white p-6 rounded shadow">
+            <p>Total Tyre Types</p>
+            <h3 class="text-2xl font-bold">{{ total_tyres }}</h3>
+        </div>
+
+        <div class="bg-white p-6 rounded shadow">
+            <p>Total Stock Quantity</p>
+            <h3 class="text-2xl font-bold">{{ total_stock }}</h3>
+        </div>
+
+        <div class="bg-white p-6 rounded shadow">
+            <p>Total Customers</p>
+            <h3 class="text-2xl font-bold">{{ total_customers }}</h3>
+        </div>
+    </div>
+
+    <!-- Low Stock Section -->
+    <div class="bg-white p-6 rounded shadow">
+        <h3 class="text-lg font-bold mb-4">Low Stock Alert</h3>
+
+        {% for tyre in low_stock %}
+            <p class="text-red-600">
+                {{ tyre.brand }} - {{ tyre.size }}
+                (Qty: {{ tyre.quantity }})
+            </p>
+        {% empty %}
+            <p class="text-green-600">
+                All stock levels are good ✅
+            </p>
+        {% endfor %}
+    </div>
+
+</div>
+
+{% endblock %}

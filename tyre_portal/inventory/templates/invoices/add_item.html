@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-2xl mx-auto bg-white shadow rounded p-6">
+
+<h2 class="text-xl font-bold mb-4">Add Item</h2>
+
+<form method="POST">
+{% csrf_token %}
+
+<div class="mb-4">
+<label class="block text-sm font-medium">Item Type</label>
+{{ form.item_type }}
+</div>
+
+<div id="tyre-field" class="mb-4">
+<label class="block text-sm font-medium">Tyre</label>
+{{ form.tyre }}
+</div>
+
+<div id="service-field" class="mb-4">
+<label class="block text-sm font-medium">Service</label>
+{{ form.service }}
+</div>
+
+<div class="mb-4">
+<label class="block text-sm font-medium">Quantity</label>
+{{ form.quantity }}
+</div>
+
+<button class="bg-green-600 text-white px-4 py-2 rounded">
+Add Item
+</button>
+
+</form>
+
+</div>
+<script>
+
+const itemType = document.getElementById("id_item_type");
+const tyreField = document.getElementById("tyre-field");
+const serviceField = document.getElementById("service-field");
+
+function toggleFields() {
+
+    if (itemType.value === "tyre") {
+        tyreField.style.display = "block";
+        serviceField.style.display = "none";
+    }
+    else if (itemType.value === "service") {
+        tyreField.style.display = "none";
+        serviceField.style.display = "block";
+    }
+}
+
+itemType.addEventListener("change", toggleFields);
+
+// run once when page loads
+toggleFields();
+
+</script>
+
+{% endblock %}

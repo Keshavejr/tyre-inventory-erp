@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% load humanize %}
+
+{% block content %}
+
+<div class="bg-gray-100 min-h-screen p-6">
+
+<!-- Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+
+<div class="flex items-center gap-3">
+<h2 class="text-2xl font-bold text-gray-800">
+Tyre Inventory
+</h2>
+
+<button
+id="openAddModal"
+class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded shadow">
++ Add Tyre
+</button>
+</div>
+
+<form method="get" action="{% url 'inventory_list' %}" class="flex flex-wrap gap-2">
+
+<input
+type="text"
+name="q"
+placeholder="Search brand or size..."
+class="border px-3 py-2 rounded w-full sm:w-64">
+
+<button type="submit"
+class="bg-blue-600 text-white px-4 py-2 rounded">
+Search
+</button>
+
+<a href="{% url 'inventory_list' %}"
+class="bg-gray-500 text-white px-4 py-2 rounded">
+Clear
+</a>
+
+</form>
+
+</div>
+
+
+<!-- MOBILE CARD VIEW -->
+<div class="md:hidden space-y-4">
+
+{% for tyre in tyres %}
+
+<div class="bg-white rounded-lg shadow p-4">
+
+<div class="flex justify-between items-start mb-2">
+
+<div>
+<p class="font-bold text-lg">
+{{ tyre.brand }} - {{ tyre.size }}
+</p>
+
+<p class="text-sm text-gray-500">
+SKU: {{ tyre.sku }}
+</p>
+</div>
+
+<span class="bg-blue-600 text-white px-2 py-1 rounded text-sm">
+Stock: {{ tyre.current_stock }}
+</span>
+
+</div>
+
+<p class="text-sm">
+Cost: Nu.{{ tyre.cost_price|floatformat:2|intcomma }}
+</p>
+
+<p class="text-sm mb-3">
+Selling: Nu.{{ tyre.selling_price|floatformat:2|intcomma }}
+</p>
+
+<div class="flex gap-2 flex-wrap">
+
+<button
+class="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded text-sm editBtn"
+data-id="{{ tyre.id }}"
+data-brand="{{ tyre.brand }}"
+data-size="{{ tyre.size }}"
+data-quantity="{{ tyre.quantity }}"
+data-cost-price="{{ tyre.cost_price }}"
+data-selling-price="{{ tyre.selling_price }}">
+Edit
+</button>
+
+<button
+class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded text-sm deleteBtn"
+data-id="{{ tyre.id }}">
+Delete
+</button>
+
+<a href="{% url 'adjust_stock' tyre.id %}"
+class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm">
+Adjust
+</a>
+    <a href="{% url 'stock_history' tyre.id %}"
+   class="bg-blue-500 text-white px-3 py-1 rounded">
+   History
+</a>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+
+<!-- DESKTOP TABLE VIEW -->
+<div class="hidden md:block bg-white rounded-lg shadow p-4 overflow-x-auto">
+
+<table class="min-w-full border-collapse divide-y divide-gray-200">
+
+<thead class="bg-gray-50">
+<tr>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+SKU
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Brand
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Size
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Cost Price
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Selling Price
+</th>
+
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">
+Stock
+</th>
+
+<th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">
+Actions
+</th>
+
+</tr>
+</thead>
+
+<tbody class="bg-white divide-y divide-gray-200">
+
+{% for tyre in tyres %}
+
+<tr>
+
+<td class="px-6 py-4 whitespace-nowrap">
+{{ tyre.sku }}
+</td>
+
+<td class="px-6 py-4">
+{{ tyre.brand }}
+</td>
+
+<td class="px-6 py-4">
+{{ tyre.size }}
+</td>
+
+<td class="px-6 py-4">
+Nu.{{ tyre.cost_price|floatformat:2|intcomma }}
+</td>
+
+<td class="px-6 py-4">
+Nu.{{ tyre.selling_price|floatformat:2|intcomma }}
+</td>
+
+<td class="px-6 py-4">
+{% if tyre.current_stock <= 2 %}
+<span class="text-red-600 font-bold">
+{{ tyre.current_stock }}
+</span>
+{% else %}
+{{ tyre.current_stock }}
+{% endif %}
+</td>
+
+<td class="px-6 py-4 text-center space-x-2 whitespace-nowrap">
+
+<a href="{% url 'adjust_stock' tyre.id %}"
+class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm">
+Adjust
+</a>
+    <a href="{% url 'stock_history' tyre.id %}"
+   class="bg-blue-500 text-white px-3 py-1 rounded">
+   History
+</a>
+
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+{% include "add_tyre_modal.html" %}
+
+{% endblock %}

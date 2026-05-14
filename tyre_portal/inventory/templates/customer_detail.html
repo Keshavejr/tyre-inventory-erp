@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="max-w-4xl mx-auto p-6">
+
+    <!-- Customer Info Card -->
+    <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+        <h2 class="text-2xl font-bold mb-2">{{ customer.name }}</h2>
+
+        <div class="flex items-center gap-4 text-gray-600">
+            <span class="px-3 py-1 rounded-full text-sm
+                {% if customer.customer_type == 'private' %}
+                    bg-green-100 text-green-700
+                {% else %}
+                    bg-blue-100 text-blue-700
+                {% endif %}">
+                {{ customer.customer_type|title }}
+            </span>
+
+            <span>📞 {{ customer.phone }}</span>
+            <span>📧 {{ customer.email }}</span>
+        </div>
+    </div>
+
+
+    <!-- Vehicles Section -->
+    <div class="bg-white shadow-md rounded-lg p-6 mb-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-xl font-semibold">🚗 Vehicles</h3>
+        </div>
+
+        {% if vehicles %}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {% for vehicle in vehicles %}
+                    <div class="border rounded-lg p-4 flex justify-between items-center hover:shadow">
+                        <span class="font-medium">{{ vehicle.vehicle_number }}</span>
+                        <form method="POST" action="{% url 'delete_vehicle' vehicle.id %}">
+    {% csrf_token %}
+    <button
+        onclick="return confirm('Delete this vehicle?')"
+        class="bg-red-100 text-red-600 hover:bg-red-600 hover:text-white px-3 py-1 rounded-lg text-sm transition duration-200">
+        Delete
+    </button>
+</form>
+                        <span class="text-sm text-gray-500">Linked</span>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="text-gray-500">No vehicles added yet.</p>
+        {% endif %}
+    </div>
+
+
+    <!-- Add Vehicle Form -->
+    <div class="bg-white shadow-md rounded-lg p-6">
+        <h3 class="text-xl font-semibold mb-4">➕ Add Vehicle</h3>
+
+        <form method="POST" class="flex flex-col sm:flex-row gap-4">
+            {% csrf_token %}
+
+            <input type="text" name="vehicle_number"
+                   placeholder="Enter vehicle number"
+                   class="border rounded px-4 py-2 w-full focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+            <button type="submit"
+                class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded transition">
+                Add
+            </button>
+        </form>
+    </div>
+
+</div>
+{% endblock %}
